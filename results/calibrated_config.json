@@ -1,0 +1,57 @@
+{
+  "primary": "ft",
+  "dev_HOTA": {
+    "ft": 58.24760864048415,
+    "coco": 55.7194926877447
+  },
+  "config": {
+    "ft": {
+      "track_high_thresh": 0.4,
+      "track_low_thresh": 0.1,
+      "new_track_thresh": 0.5,
+      "match_iou_high": 0.2,
+      "match_iou_low": 0.5,
+      "match_iou_unconfirmed": 0.3,
+      "max_age": 60,
+      "use_byte": true,
+      "use_ocm": true,
+      "ocm_weight": 0.2,
+      "ocm_delta_t": 3,
+      "use_ocr": true,
+      "use_oru": true,
+      "use_cmc": true,
+      "fuse_score": false,
+      "use_app": true,
+      "app_weight": 1.0,
+      "reid_thresh": 0.9,
+      "reid_radius": 3.0,
+      "app_ema": 0.9,
+      "min_box_area": 10.0,
+      "max_aspect_ratio": 1.6
+    },
+    "coco": {
+      "track_high_thresh": 0.6,
+      "track_low_thresh": 0.1,
+      "new_track_thresh": 0.7,
+      "match_iou_high": 0.2,
+      "match_iou_low": 0.5,
+      "match_iou_unconfirmed": 0.3,
+      "max_age": 60,
+      "use_byte": true,
+      "use_ocm": true,
+      "ocm_weight": 0.2,
+      "ocm_delta_t": 3,
+      "use_ocr": true,
+      "use_oru": true,
+      "use_cmc": true,
+      "fuse_score": false,
+      "use_app": true,
+      "app_weight": 1.0,
+      "reid_thresh": 0.8,
+      "reid_radius": 3.0,
+      "app_ema": 0.9,
+      "min_box_area": 10.0,
+      "max_aspect_ratio": 1.6
+    }
+  }
+}

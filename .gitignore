@@ -1,0 +1,26 @@
+# Données (licence : pas de redistribution)
+data/
+*.zip
+MOT17/
+
+# Poids, caches, sorties volumineuses
+*.pt
+*.npz
+runs/
+cache/
+outputs/
+work/
+TrackEval/
+results/videos/
+*.mp4
+!assets/demo/*.mp4
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# Secrets
+kaggle.json
+.env

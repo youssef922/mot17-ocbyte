@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mottrack"
+version = "1.0.0"
+description = "OC-BYTE : suivi multi-objets de piétons (ByteTrack + OC-SORT + CMC + apparence DINOv2 zéro-shot)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Youssef Fanna" }]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy",
+    "opencv-python",
+    "pandas",
+    "matplotlib",
+    "ultralytics>=8.3",
+    "lap",
+    "timm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "nbformat"]
+
+[project.scripts]
+mottrack = "mottrack.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

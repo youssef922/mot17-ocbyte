@@ -1,0 +1,14 @@
+{
+  "detector": "yolo11m.pt",
+  "imgsz": 1280,
+  "epochs": 15,
+  "freeze": 10,
+  "lr0": 0.0005,
+  "batch": 8,
+  "frame_stride": 3,
+  "stride_overrides": {
+    "MOT17-04": 6
+  },
+  "det_conf": 0.05,
+  "seed": 0
+}

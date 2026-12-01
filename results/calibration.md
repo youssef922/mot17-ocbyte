@@ -1,0 +1,26 @@
+| détecteur | param | value | HOTA | AssA | IDF1 | IDSW | choisi |
+|---|---|---|---|---|---|---|---|
+| ft | track_high_thresh | 0.4 | 57.0 | 59.5 | 64.2 | 18 | True |
+| ft | track_high_thresh | 0.5 | 56.4 | 59.0 | 63.3 | 21 | False |
+| ft | track_high_thresh | 0.6 | 56.0 | 58.5 | 62.2 | 15 | False |
+| ft | max_age | 30.0 | 57.0 | 59.5 | 64.2 | 18 | False |
+| ft | max_age | 60.0 | 57.8 | 61.3 | 66.4 | 15 | True |
+| ft | max_age | 90.0 | 57.3 | 60.1 | 65.4 | 15 | False |
+| ft | app_weight | 0.2 | 57.8 | 61.3 | 66.4 | 15 | False |
+| ft | app_weight | 0.5 | 57.8 | 61.3 | 66.4 | 15 | False |
+| ft | app_weight | 1.0 | 57.9 | 61.5 | 66.7 | 14 | True |
+| ft | reid_thresh | 0.7 | 55.4 | 56.5 | 61.7 | 18 | False |
+| ft | reid_thresh | 0.8 | 57.9 | 61.5 | 66.7 | 14 | False |
+| ft | reid_thresh | 0.9 | 58.2 | 62.1 | 67.2 | 12 | True |
+| coco | track_high_thresh | 0.4 | 51.9 | 53.9 | 57.2 | 15 | False |
+| coco | track_high_thresh | 0.5 | 52.8 | 54.1 | 58.8 | 14 | False |
+| coco | track_high_thresh | 0.6 | 55.3 | 57.9 | 63.6 | 14 | True |
+| coco | max_age | 30.0 | 55.3 | 57.9 | 63.6 | 14 | False |
+| coco | max_age | 60.0 | 55.7 | 59.1 | 64.9 | 13 | True |
+| coco | max_age | 90.0 | 55.6 | 58.9 | 64.9 | 13 | False |
+| coco | app_weight | 0.2 | 55.7 | 59.1 | 64.9 | 13 | False |
+| coco | app_weight | 0.5 | 55.7 | 59.1 | 64.9 | 13 | False |
+| coco | app_weight | 1.0 | 55.7 | 59.1 | 64.9 | 13 | True |
+| coco | reid_thresh | 0.7 | 54.9 | 57.4 | 64.3 | 15 | False |
+| coco | reid_thresh | 0.8 | 55.7 | 59.1 | 64.9 | 13 | True |
+| coco | reid_thresh | 0.9 | 55.7 | 59.1 | 64.9 | 13 | False |

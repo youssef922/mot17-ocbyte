@@ -1,0 +1,53 @@
+{
+  "config": {
+    "detector": "yolo11m.pt",
+    "imgsz": 1280,
+    "epochs": 15,
+    "freeze": 10,
+    "lr0": 0.0005,
+    "batch": 8,
+    "frame_stride": 3,
+    "stride_overrides": {
+      "MOT17-04": 6
+    },
+    "det_conf": 0.05,
+    "seed": 0
+  },
+  "run": "yolo11m_1280_v3_e15",
+  "primary_detector": "ft",
+  "dev_HOTA": {
+    "ft": 58.24760864048415,
+    "coco": 55.7194926877447
+  },
+  "calibrated": {
+    "track_high_thresh": 0.4,
+    "new_track_thresh": 0.5,
+    "max_age": 60,
+    "app_weight": 1.0,
+    "reid_thresh": 0.9
+  },
+  "appearance_model": "DINOv2 ViT-S/14 (timm)",
+  "detector_mAP50_ft": 62.493905871087385,
+  "detector_mAP50_coco": 72.95975296308654,
+  "final_online": {
+    "HOTA": 36.8,
+    "DetA": 31.4,
+    "AssA": 43.6,
+    "MOTA": 35.5,
+    "IDF1": 45.8,
+    "IDSW": 112.0,
+    "FP": 1809.0,
+    "FN": 25834.0
+  },
+  "gain_vs_SORT": {
+    "HOTA": 3.5,
+    "MOTA": 6.199999999999999,
+    "IDF1": 6.899999999999999,
+    "IDSW": -5.0
+  },
+  "offline_interpolation": {
+    "HOTA": 38.6,
+    "MOTA": 37.8,
+    "IDF1": 47.8
+  }
+}

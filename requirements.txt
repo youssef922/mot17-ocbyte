@@ -1,0 +1,9 @@
+ultralytics>=8.3
+lap
+numpy
+scipy
+opencv-python
+pandas
+matplotlib
+nbformat   # uniquement pour tools/build_notebook.py
+timm

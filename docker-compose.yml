@@ -1,0 +1,19 @@
+# Lancement : placer MOT17 dans ./data/MOT17, puis
+#   docker compose up --build
+# Les résultats apparaissent dans ./outputs (tableaux dans outputs/eval_*/results, synthèse dans outputs/summary.json).
+services:
+  mottrack:
+    build: .
+    image: mottrack:latest
+    shm_size: "8gb"
+    volumes:
+      - ./data:/data:ro
+      - ./outputs:/outputs
+    command: ["all", "--mot-root", "/data/MOT17", "--out", "/outputs"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

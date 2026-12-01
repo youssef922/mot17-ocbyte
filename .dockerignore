@@ -1,0 +1,16 @@
+.git
+data/
+outputs/
+results/
+docs/
+notebooks/
+tools/
+**/__pycache__
+*.zip
+*.pt
+*.npz
+*.mp4
+!assets/demo/mot17-09_extrait.mp4
+*.egg-info
+REPORT.md
+assets/demo/*.gif
