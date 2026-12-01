@@ -35,6 +35,10 @@ RUN python -c "from mottrack.evaluate import setup_trackeval; setup_trackeval('/
  && python -c "from ultralytics import YOLO; YOLO('yolo11m.pt')" \
  && python -c "import timm; timm.create_model('vit_small_patch14_dinov2.lvd142m', pretrained=True, num_classes=0)"
 
+# Tout est maintenant dans l'image : plus aucun accès réseau à l'exécution,
+# pour que l'image fonctionne encore si une source de téléchargement disparaît.
+ENV HF_HUB_OFFLINE=1
+
 # Vidéo de test (extrait de MOT17, CC BY-NC-SA 3.0, voir assets/demo/LICENCE_EXTRAITS.md)
 COPY assets/demo/mot17-09_extrait.mp4 assets/demo/LICENCE_EXTRAITS.md /opt/demo/
 
