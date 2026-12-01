@@ -3,8 +3,10 @@
 # Les résultats apparaissent dans ./outputs (tableaux dans outputs/eval_*/results, synthèse dans outputs/summary.json).
 services:
   mottrack:
-    build: .
-    image: mottrack:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.gpu
+    image: mottrack-gpu:latest
     shm_size: "8gb"
     volumes:
       - ./data:/data:ro

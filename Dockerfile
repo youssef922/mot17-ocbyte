@@ -1,18 +1,15 @@
-# OC-BYTE — image prête à l'emploi (GPU NVIDIA)
+# OC-BYTE — image CPU légère, pour la démo (aucun GPU nécessaire)
 #
-#   docker build -t mottrack .
-#   docker run --rm --gpus all -v $(pwd):/outputs mottrack demo     # démo sur la vidéo de test intégrée
-#   docker run --rm --gpus all --shm-size=8g \
-#       -v /chemin/vers/MOT17:/data/MOT17:ro -v $(pwd)/outputs:/outputs \
-#       mottrack all --mot-root /data/MOT17 --out /outputs
+#   docker run --rm -v "$(pwd):/outputs" ghcr.io/youssef922/mot17-ocbyte demo                 # vidéo de test intégrée
+#   docker run --rm -v "$(pwd):/outputs" ghcr.io/youssef922/mot17-ocbyte demo --video /outputs/ma_rue.mp4 --out /outputs/ma_rue_suivi.mp4
 #
-# Les poids YOLO11-m (COCO), DINOv2, TrackEval et une vidéo de test sont intégrés à l'image :
-# la démo fonctionne sans rien fournir ; le pipeline complet n'a besoin que des données MOT17.
-FROM pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+# Pour le pipeline complet (entraînement du détecteur, évaluation MOT17), utiliser l'image GPU : Dockerfile.gpu.
+FROM python:3.11-slim
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
     MOTTRACK_TRACKEVAL=/opt/TrackEval \
     MOTTRACK_MODEL=/opt/weights/yolo11m.pt \
     MOTTRACK_DEMO_VIDEO=/opt/demo/mot17-09_extrait.mp4 \
@@ -24,10 +21,13 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends git libgl1 libglib2.0-0 ffmpeg \
  && rm -rf /var/lib/apt/lists/*
 
+# PyTorch CPU d'abord : environ 10 fois plus léger que la version CUDA
+RUN pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
+
 WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
-RUN pip install --no-cache-dir -e .
+RUN pip install -e .
 
 # Ressources téléchargées une fois, à la construction
 RUN python -c "from mottrack.evaluate import setup_trackeval; setup_trackeval('/opt/TrackEval')" \
@@ -38,13 +38,14 @@ RUN python -c "from mottrack.evaluate import setup_trackeval; setup_trackeval('/
 # Vidéo de test (extrait de MOT17, CC BY-NC-SA 3.0, voir assets/demo/LICENCE_EXTRAITS.md)
 COPY assets/demo/mot17-09_extrait.mp4 assets/demo/LICENCE_EXTRAITS.md /opt/demo/
 
-# Les tests (sans données ni GPU) et une démo courte sur CPU valident l'image à la construction
+# Les tests (sans données ni GPU) et une démo courte valident l'image à la construction
 COPY tests ./tests
 RUN python tests/test_pipeline.py \
  && mottrack demo --device cpu --max-frames 5 --imgsz 640 --out /tmp/demo_test.mp4 \
  && rm /tmp/demo_test.mp4
 
 WORKDIR /outputs
-VOLUME ["/data", "/outputs"]
+VOLUME ["/outputs"]
 ENTRYPOINT ["mottrack"]
-CMD ["--help"]
+# Démo courte par défaut (5 s de vidéo, ~1-2 min sur un CPU portable) ; options modifiables en ligne de commande
+CMD ["demo", "--device", "cpu", "--imgsz", "960", "--max-frames", "125", "--out", "/outputs/demo_suivi.mp4"]

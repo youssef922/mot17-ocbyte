@@ -6,7 +6,7 @@
 
 **Youssef Fanna** · Projet de session INFO6544 (Apprentissage profond), Université de Moncton, automne 2026 · sujet 5, suivi multi-objets.
 
-> 🇬🇧 **In English.** Multi-object pedestrian tracker written from scratch in NumPy (ByteTrack + OC-SORT + camera motion compensation), with zero-shot appearance features from a frozen DINOv2 and a leak-free three-split protocol on MOT17. Final online system on validation: **HOTA 36.8 · MOTA 35.5 · IDF1 45.8**, +3.5 HOTA over SORT with identical detections. Camera motion compensation is the most useful module (+5.7 HOTA on a hand-held camera sequence). Includes an ablation study, a comparison with Ultralytics ByteTrack / BoT-SORT, a one-command Docker demo, tests and a full report (in French).
+> 🇬🇧 **In English.** Multi-object pedestrian tracker written from scratch in NumPy (ByteTrack + OC-SORT + camera motion compensation), with zero-shot appearance features from a frozen DINOv2 and a leak-free three-split protocol on MOT17. Final online system on validation: **HOTA 36.8 · MOTA 35.5 · IDF1 45.8**, +3.5 HOTA over SORT with identical detections. Camera motion compensation is the most useful module (+5.7 HOTA on a hand-held camera sequence). Includes an ablation study, a comparison with Ultralytics ByteTrack / BoT-SORT, a one-command Docker demo (CPU, pre-built image), tests and a full report (in French).
 
 **En bref :** un tracker multi-objets écrit de zéro en NumPy, dont chaque module est mesuré séparément ; une apparence fournie par un modèle de fondation (DINOv2) **sans entraîner de réseau de ré-identification** ; un protocole en trois ensembles **sans fuite de données** ; et une analyse honnête de ce qui n'a pas marché.
 
@@ -16,15 +16,19 @@
 ## Démo en une commande
 
 ```bash
-docker build -t mottrack .
-docker run --rm --gpus all -v $(pwd):/outputs mottrack demo          # vidéo de test intégrée -> demo_suivi.mp4
-docker run --rm --gpus all -v $(pwd):/outputs mottrack demo --video /outputs/ma_rue.mp4 --out /outputs/ma_rue_suivi.mp4
+docker run --rm -v "$(pwd):/outputs" ghcr.io/youssef922/mot17-ocbyte
 ```
+
+Image prête à l'emploi (construite par la CI), **CPU seulement, aucun GPU nécessaire** : elle suit les piétons de la vidéo
+de test intégrée et écrit `demo_suivi.mp4` dans le dossier courant, en 1 à 2 minutes sur un portable
+(5 s de vidéo à 960 px par défaut). Sous Windows PowerShell, remplacer `$(pwd)` par `${PWD}`.
+
+Sur votre propre vidéo : `docker run --rm -v "$(pwd):/outputs" ghcr.io/youssef922/mot17-ocbyte demo --device cpu --video /outputs/ma_rue.mp4 --out /outputs/ma_rue_suivi.mp4`.
 
 <p align="center"><img src="assets/demo/suivi.gif" width="560" alt="Démo : piétons suivis sur un trottoir commerçant"></p>
 <p align="center"><sub>Résultat de <code>mottrack demo</code> sur la vidéo de test intégrée (MOT17-09). <a href="assets/demo/mot17-09_suivi.mp4">Vidéo</a>.</sub></p>
 
-Sans GPU NVIDIA : `docker run --rm -v $(pwd):/outputs mottrack demo --device cpu` (plus lent, mais fonctionne partout). Sans Docker : `pip install -e .` puis `mottrack demo --video ma_rue.mp4`. La démo utilise YOLO11-m (COCO), la compensation du mouvement de caméra et l'apparence DINOv2, avec les réglages calibrés décrits plus bas.
+Sans Docker : `pip install -e .` puis `mottrack demo --video ma_rue.mp4`. La démo utilise YOLO11-m (COCO), la compensation du mouvement de caméra et l'apparence DINOv2, avec les réglages calibrés décrits plus bas.
 
 <p align="center"><img src="results/figures/ablation.png" width="720" alt="Étude d'ablation"></p>
 
@@ -88,9 +92,9 @@ image ─► YOLO11-m fine-tuné ─► détections (score ≥ 0.05)
 
 Le notebook est **autonome** : il écrit lui-même le code du package (il est généré depuis `src/` par `tools/build_notebook.py`, donc identique au dépôt).
 
-## Docker (prêt à l'emploi)
+## Docker GPU (pipeline complet)
 
-Prérequis : Docker, un GPU NVIDIA et le [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/). Les poids YOLO11-m, DINOv2 et TrackEval sont intégrés à l'image, et les tests s'exécutent pendant sa construction.
+L'image de démo ci-dessus est CPU. Pour reproduire tout le pipeline (entraînement du détecteur, évaluation sur MOT17), utiliser l'image GPU (`Dockerfile.gpu`). Prérequis : Docker, un GPU NVIDIA et le [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/). Les poids YOLO11-m, DINOv2 et TrackEval sont intégrés à l'image, et les tests s'exécutent pendant sa construction.
 
 ```bash
 # 1. placer MOT17 dans ./data/MOT17 (archive officielle décompressée)
@@ -101,10 +105,10 @@ docker compose up --build
 ou, sans Compose :
 
 ```bash
-docker build -t mottrack .
+docker build -f Dockerfile.gpu -t mottrack-gpu .
 docker run --rm --gpus all --shm-size=8g \
     -v $(pwd)/data/MOT17:/data/MOT17:ro -v $(pwd)/outputs:/outputs \
-    mottrack all --mot-root /data/MOT17 --out /outputs
+    mottrack-gpu all --mot-root /data/MOT17 --out /outputs
 ```
 
 Les tableaux sont écrits dans `outputs/eval_*/results/` et la synthèse dans `outputs/summary.json`. `--skip-train` saute le fine-tuning (détecteur COCO seul) ; `mottrack --help` liste les étapes.
@@ -158,7 +162,8 @@ for frame_dets, affine in stream:          # dets : (N, 5) = x1, y1, x2, y2, sco
 ├── docs/figures/        figures du premier essai (fine-tuning raté), citées dans le rapport
 ├── REPORT.md            rapport complet
 ├── pyproject.toml       installation du package (pip install -e .)
-├── Dockerfile           image GPU prête à l'emploi
+├── Dockerfile           image CPU de démo (publiée sur ghcr.io)
+├── Dockerfile.gpu       image GPU pour le pipeline complet
 ├── docker-compose.yml   lancement en une commande
 └── LICENSE
 ```

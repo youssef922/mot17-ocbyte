@@ -21,3 +21,28 @@ jobs:
       # Only what the tests import: no PyTorch, no GPU, no MOT17 data needed
       - run: pip install numpy scipy opencv-python-headless pandas lap pytest
       - run: python -m pytest tests -q
+
+  docker:
+    name: CPU demo image (published to ghcr.io on main)
+    runs-on: ubuntu-latest
+    needs: tests
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # The build itself runs the unit tests and a short CPU demo
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: ghcr.io/${{ github.repository }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
