@@ -51,5 +51,6 @@ RUN python tests/test_pipeline.py \
 WORKDIR /outputs
 VOLUME ["/outputs"]
 ENTRYPOINT ["mottrack"]
-# Démo courte par défaut (5 s de vidéo, ~1-2 min sur un CPU portable) ; options modifiables en ligne de commande
-CMD ["demo", "--device", "cpu", "--imgsz", "960", "--max-frames", "125", "--out", "/outputs/demo_suivi.mp4"]
+# Démo rapide par défaut (~3 s de vidéo, environ 1 min sur un vieux portable) : détecteur à 640 px et sans l'apparence
+# DINOv2, qui coûtent cher sur CPU. Version complète : ... demo --device cpu --imgsz 1280 --out /outputs/demo_suivi.mp4
+CMD ["demo", "--device", "cpu", "--imgsz", "640", "--no-app", "--max-frames", "75", "--out", "/outputs/demo_suivi.mp4"]

@@ -20,8 +20,10 @@ docker run --rm -v "$(pwd):/outputs" ghcr.io/youssef922/mot17-ocbyte
 ```
 
 Image prête à l'emploi (construite par la CI), **CPU seulement, aucun GPU nécessaire** : elle suit les piétons de la vidéo
-de test intégrée et écrit `demo_suivi.mp4` dans le dossier courant, en 1 à 2 minutes sur un portable
-(5 s de vidéo à 960 px par défaut). Sous Windows PowerShell, remplacer `$(pwd)` par `${PWD}`.
+de test intégrée et écrit `demo_suivi.mp4` dans le dossier courant, en environ une minute sur un portable.
+Cette démo rapide (3 s de vidéo, détecteur à 640 px, sans l'apparence DINOv2) sert à vérifier que tout tourne ;
+la version complète, plus lente sur CPU : `docker run --rm -v "$(pwd):/outputs" ghcr.io/youssef922/mot17-ocbyte demo --device cpu --imgsz 1280 --out /outputs/demo_suivi.mp4`.
+Sous Windows PowerShell, remplacer `$(pwd)` par `${PWD}`.
 
 Sur votre propre vidéo : `docker run --rm -v "$(pwd):/outputs" ghcr.io/youssef922/mot17-ocbyte demo --device cpu --video /outputs/ma_rue.mp4 --out /outputs/ma_rue_suivi.mp4`.
 
